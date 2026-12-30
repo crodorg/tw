@@ -1,0 +1,116 @@
+.TH TW 1 tw\-VERSION
+.SH NAME
+tw \- watch and drive transmission-daemon
+.SH SYNOPSIS
+.B tw
+.RB [ \-v ]
+.SH DESCRIPTION
+.B tw
+lists the torrents of the local transmission daemon and reloads the list
+every 1.5 seconds. It runs
+.BR transmission-remote (1)
+for every read and every action, never through a shell. A torrent with an
+error shows its ID with a
+.B *
+in red. Up and Down show the rate per second (B/s, kB/s, MB/s; 1 kB = 1000 B)
+and stay blank at zero. Peers counts the connected peers, read with
+.B "transmission-remote -t all -i"
+on every reload; the status line shows the total. The status line starts
+with the daemon state:
+.B connected
+(green),
+.B no daemon
+(red), or
+.B stopping
+or
+.B starting
+and the seconds so far (yellow). Names are cut to the terminal width; control bytes in a name show as
+.BR ? .
+.SH KEYS
+In the torrent list,
+.BR p ,
+.B d
+and
+.B D
+act on the marked torrents, or on the cursor row when none is marked.
+A marked row shows a
+.B \(bu
+and the status line counts the marks. The marks clear after the action.
+.TP
+.B j k g G ^D ^U
+move: down, up, top, bottom, half a page down and up. The arrow keys move too.
+.TP
+.B Space
+mark or unmark the torrent, then move down.
+.TP
+.B v
+mark every torrent; unmark them all when all are marked.
+.TP
+.B Esc
+clear the marks.
+.TP
+.B l Enter
+the file list of the torrent.
+.TP
+.B p
+pause the torrents; start them when all of them are Stopped.
+.TP
+.B d
+remove the torrents and keep their data.
+.TP
+.B D
+remove the torrents and delete their data, after a
+.B y
+answer.
+.TP
+.B a
+add a magnet link, URL or .torrent path. The prompt is filled from the
+clipboard when the clipboard holds one.
+.B ^U
+clears the prompt, Esc cancels.
+.TP
+.B S X
+start or stop the daemon with
+.B "torrent start"
+or
+.BR "torrent stop" ,
+in the background. The keys stay live; list reloads and other daemon
+actions wait until the job ends. Its end shows on the
+status line and as a
+.BR notify-send (1)
+note.
+.TP
+.B r q
+reload now, quit.
+.TP
+.B ?
+the key list; any key closes it.
+.TP
+.B ^Z
+suspend.
+.PP
+In the file list:
+.TP
+.B Space
+skip or fetch the file.
+.TP
+.B + \-
+raise or lower the file priority (Low, Normal, High).
+.TP
+.B h Esc q
+back to the torrent list.
+.SH ENVIRONMENT
+.TP
+.B TW_TR
+the program run in place of
+.BR transmission-remote .
+For tests: a script that logs its arguments and prints a fixture.
+.SH CUSTOMIZATION
+Edit
+.I config.h
+(made from
+.IR config.def.h )
+and rebuild.
+.SH SEE ALSO
+.BR transmission-remote (1),
+.BR transmission-daemon (1)

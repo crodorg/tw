@@ -1,0 +1,102 @@
+NAME
+  Id: 1
+  Name: t1
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 0, uploading to 0, downloading from 0
+
+NAME
+  Id: 2
+  Name: t2
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 3, uploading to 0, downloading from 3
+
+NAME
+  Id: 3
+  Name: t3
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 0, uploading to 0, downloading from 0
+
+NAME
+  Id: 4
+  Name: t4
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 0, uploading to 0, downloading from 0
+
+NAME
+  Id: 6
+  Name: t6
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 0, uploading to 0, downloading from 0
+
+NAME
+  Id: 7
+  Name: t7
+  Hash: abc
+
+TRANSFER
+  State: Idle
+  Percent Done: 1.80%
+  Download Speed: 16.4 kB/s
+  Total size: 20.0 MB (20.0 MB wanted)
+
+HISTORY
+  Date added: x
+
+PEERS
+  Peers: connected to 12, uploading to 0, downloading from 12
+

@@ -1,0 +1,4 @@
+#!/bin/sh
+# fake notify-send for tests: logs its argv
+for a; do printf '[%s]' "$a"; done >> "$TW_LOG"
+echo >> "$TW_LOG"

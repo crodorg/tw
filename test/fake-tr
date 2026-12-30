@@ -1,0 +1,14 @@
+#!/bin/sh
+# fake-tr — stands in for transmission-remote in tests (TW_TR): logs its argv
+# to $TW_LOG, one [arg] per arg, one call per line; prints a fixture.
+d=$(dirname "$0")/fixtures
+if [ -n "${TW_LOG:-}" ]; then
+	for a; do printf '[%s]' "$a"; done >> "$TW_LOG"
+	echo >> "$TW_LOG"
+fi
+case "$*" in
+-l) cat "$d/${TW_LIST:-list-states.txt}" ;;
+"-t "*" -f") cat "$d/files-multi.txt" ;;
+"-t all -i") cat "$d/info-states.txt" ;;
+*) echo 'localhost:9091/transmission/rpc/ responded: "success"' ;;
+esac

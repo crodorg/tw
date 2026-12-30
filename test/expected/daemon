@@ -1,0 +1,4 @@
+torrent stop
+[-i][emblem-downloads][torrent][daemon stopped]
+torrent start
+[-i][emblem-downloads][torrent][torrent: daemon did not answer]

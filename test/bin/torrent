@@ -1,0 +1,8 @@
+#!/bin/sh
+# fake torrent(1) for tests: logs the call; TW_JOBSLEEP delays it;
+# start fails the way a daemon that never answers does
+echo "torrent $*" >> "$TW_LOG"
+sleep "${TW_JOBSLEEP:-0}"
+case $1 in
+start) echo "torrent: daemon did not answer" >&2; exit 1 ;;
+esac

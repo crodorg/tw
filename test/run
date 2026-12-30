@@ -1,0 +1,54 @@
+#!/bin/sh
+# make test — parser output and action argv against expected files.
+cd "$(dirname "$0")" || exit 1
+t=../tw-test fail=0
+check() {  # name, then the command whose output must equal expected/<name>
+	n=$1; shift
+	"$@" > "out.$n" 2>&1
+	if diff -u "expected/$n" "out.$n"; then rm -f "out.$n"; else fail=1; fi
+}
+for f in list-states list-synth list-empty list-nodaemon; do
+	src=fixtures/$f.txt; [ -f "$src" ] || src=fixtures/$f.err
+	check "$f" $t list "$src"
+done
+for f in files-multi files-cjk files-single files-noid; do
+	check "$f" $t files "fixtures/$f.txt"
+done
+check peers $t peers fixtures/list-states.txt fixtures/info-states.txt
+check rate $t rate
+rm -f act.log /tmp/tw-pwn
+TW_TR=$PWD/fake-tr TW_LOG=$PWD/act.log $t act > act.msg
+check act cat act.log act.msg
+rm -f act.log act.msg
+[ -e /tmp/tw-pwn ] && { echo "FAIL: magnet ran a shell"; fail=1; }
+# keys through a real pty: j p d k = pause row 2, remove row 2 keeping data
+rm -f keys.log
+(sleep 1; printf jpdkq) | TW_TR=$PWD/fake-tr TW_LOG=$PWD/keys.log \
+	script -qfc ../tw /dev/null >/dev/null 2>&1
+check keys grep -v '^\[-l\]$\|^\[-t\]\[all\]\[-i\]$' keys.log
+rm -f keys.log
+# marks: Space Space p = pause rows 1-2 · v D n = no call · Esc d = only the cursor
+# row · v D y = delete all · ? j d = help swallows the j, so row 3 again
+rm -f marks.log
+(sleep 1; printf '  pvDn\033dvDy?jdq') | TW_TR=$PWD/fake-tr TW_LOG=$PWD/marks.log \
+	script -qfc ../tw /dev/null >/dev/null 2>&1
+check marks grep -v '^\[-l\]$\|^\[-t\]\[all\]\[-i\]$' marks.log
+rm -f marks.log
+# daemon jobs: X then S run in the background; each end is noted
+rm -f daemon.log
+(sleep 1; printf X; sleep 1; printf S; sleep 1; printf q) | PATH=$PWD/bin:$PATH \
+	TW_TR=$PWD/fake-tr TW_LOG=$PWD/daemon.log script -qfc ../tw /dev/null >/dev/null 2>&1
+check daemon grep -v '^\[-l\]$\|^\[-t\]\[all\]\[-i\]$' daemon.log
+rm -f daemon.log
+# a slow torrent stop: q still quits at once; the bar line shows the job
+rm -f slow.log slow.out
+s=$(date +%s)
+(sleep 1; printf X; sleep 1.5; printf q) | PATH=$PWD/bin:$PATH TW_JOBSLEEP=6 \
+	TW_TR=$PWD/fake-tr TW_LOG=$PWD/slow.log script -qfc ../tw /dev/null >slow.out 2>&1
+e=$(($(date +%s) - s))
+[ $e -le 4 ] || { echo "FAIL: q took ${e}s while torrent stop ran"; fail=1; }
+grep -q '● connected' slow.out || { echo "FAIL: no connected tag"; fail=1; }
+grep -q '◌ stopping 1s' slow.out || { echo "FAIL: no stopping tag"; fail=1; }
+rm -f slow.log slow.out
+[ $fail = 0 ] && echo "tw: all tests pass"
+exit $fail

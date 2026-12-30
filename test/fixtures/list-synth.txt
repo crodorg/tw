@@ -1,0 +1,6 @@
+    ID    Done       Have  ETA              Up      Down  Ratio  Status       Name
+    12   45.2%    1.20 GB  3 hrs          12.5     800.1   0.10  Up & Down    Some  Name  (2 spaces)
+  1234*   100%   10.50 GB  Done            0.0       0.0    Inf  Will Verify  x
+     9     n/a       None  Unknown         0.0       0.0   None  Queued       日本語
+     5      0%       None  Unknown         0.0       0.0   None  Stopped      ]0;pwnedevil[2J
+Sum:             11.70 GB                 12.5     800.1

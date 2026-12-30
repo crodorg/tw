@@ -1,0 +1,96 @@
+#!/bin/sh
+# torrent — transmission-daemon on demand (as you, not as a system service).
+#   torrent start    start it (no-op when up); returns once RPC answers
+#   torrent stop     ask it to exit (saves state), wait for it to go
+#   torrent toggle   start or stop
+#   torrent status   print running/stopped; exit 0 when running
+#   torrent add ITEM add a magnet link or a .torrent file (starts the daemon)
+# Transmission runs this file as its torrent-done script: no args and
+# TR_TORRENT_NAME set → a notification.
+# Settings go through flags: the daemon rewrites its settings.json on every exit.
+
+pid=${XDG_RUNTIME_DIR:-/tmp}/transmission.pid
+dir=${TORRENT_DIR:-$HOME/Downloads/torrents}
+self=$0
+case $self in */*) ;; *) self=$(command -v -- "$self") ;; esac
+
+running() {  # the pidfile has no trailing newline: read fails at EOF but fills p
+	p=
+	{ read -r p || [ -n "$p" ]; } 2>/dev/null <"$pid" && kill -0 "$p" 2>/dev/null
+}
+
+start() {
+	running && return 0
+	mkdir -p "$dir"
+	# -f + setsid: a pid we own, and no fork race on the pidfile
+	setsid -f transmission-daemon -f --pid-file "$pid" -w "$dir" \
+		-r 127.0.0.1 -a 127.0.0.1 -T \
+		-e "${XDG_RUNTIME_DIR:-/tmp}/transmission.log" --log-level=error \
+		</dev/null >/dev/null 2>&1
+	i=0
+	until transmission-remote -l >/dev/null 2>&1; do
+		i=$((i + 1))
+		[ $i -gt 20 ] && { echo "torrent: daemon did not answer" >&2; return 1; }
+		sleep 0.5
+	done
+	transmission-remote --torrent-done-script "$self" >/dev/null
+}
+
+stop() {
+	running || return 0
+	# one note, replaced in place
+	id=$(notify-send -p -i emblem-downloads "torrent" "stopping the daemon…" 2>/dev/null)
+	transmission-remote --exit >/dev/null 2>&1 || kill "$p"
+	i=0
+	while kill -0 "$p" 2>/dev/null; do
+		i=$((i + 1))
+		if [ $i -gt 40 ]; then
+			notify-send ${id:+-r "$id"} -u critical -i emblem-downloads "torrent" "daemon still up after 20 s"
+			echo "torrent: daemon still up after 20 s" >&2; return 1
+		fi
+		sleep 0.5
+	done
+	rm -f "$pid"
+	notify-send ${id:+-r "$id"} -i emblem-downloads "torrent" "daemon stopped"
+}
+
+# a magnet's dn=, %-decoded (+ is a space)
+dn() {
+	printf '%s\n' "$1" | sed -n 's/.*[?&]dn=\([^&]*\).*/\1/p' | awk '
+	BEGIN { for (i = 0; i < 256; i++) hex[sprintf("%02x", i)] = sprintf("%c", i) }
+	{ gsub(/\+/, " "); s = ""
+	  while (match($0, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+		s = s substr($0, 1, RSTART - 1) hex[tolower(substr($0, RSTART + 1, 2))]
+		$0 = substr($0, RSTART + 3)
+	  }
+	  print s $0 }'
+}
+
+add() {
+	if ! transmission-remote -l >/dev/null 2>&1; then
+		notify-send -i emblem-downloads "torrent" "starting the daemon…"
+		start || exit 1
+	fi
+	mkdir -p "$dir"
+	if ! transmission-remote -w "$dir" -a "$1" >/dev/null 2>&1; then
+		notify-send -u critical -i emblem-downloads "torrent" "could not add: $1"
+		echo "torrent: could not add $1" >&2; exit 1
+	fi
+	case $1 in
+	magnet:*) name=$(dn "$1") ;;
+	*) name=${1##*/} ;;
+	esac
+	notify-send -i emblem-downloads "torrent added" "${name:-$1}"
+}
+
+case $1 in
+start) start ;;
+stop) stop ;;
+toggle) if running; then stop; else start; fi ;;
+status) if running; then echo running; else echo stopped; exit 1; fi ;;
+add) [ $# -eq 2 ] || { echo "usage: torrent add MAGNET|FILE" >&2; exit 2; }; add "$2" ;;
+'')
+	[ -n "$TR_TORRENT_NAME" ] || { echo "usage: torrent start|stop|toggle|status|add ITEM" >&2; exit 2; }
+	notify-send -i emblem-downloads "torrent done" "$TR_TORRENT_NAME" ;;
+*) echo "usage: torrent start|stop|toggle|status|add ITEM" >&2; exit 2 ;;
+esac
